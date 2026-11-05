@@ -29,7 +29,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> getUser(@PathVariable Long id){
+    public ResponseEntity<UserResponse> getUser(@PathVariable String id){
         UserResponse us = userService.getUserById(id);
 
         if(us == null) {
@@ -40,7 +40,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Boolean> updateUser(@PathVariable Long id, @RequestBody UserRequest user){
+    public ResponseEntity<Boolean> updateUser(@PathVariable String id, @RequestBody UserRequest user){
         boolean updated = userService.updateUser(id, user);
         if(updated){
             return new ResponseEntity<>(true, HttpStatus.OK);
@@ -50,7 +50,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable Long id){
+    public ResponseEntity<String> deleteUser(@PathVariable String id){
         userService.deleteUser(id);
         return new ResponseEntity<>("Delete user with id: " + id, HttpStatus.OK);
     }

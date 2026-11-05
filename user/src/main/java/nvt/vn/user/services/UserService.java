@@ -33,13 +33,13 @@ public class UserService {
         return user;
     }
 
-    public UserResponse getUserById(Long id) {
+    public UserResponse getUserById(String id) {
 
         UserResponse userResponse = userRepository.findById(id).map(this::mapToUserResponse).orElse(null);
         return userResponse;
     }
 
-    public boolean updateUser(Long id, UserRequest updateUser){
+    public boolean updateUser(String id, UserRequest updateUser){
         return userRepository.findById(id).map(user -> {
             updateUserFromRequest(user, updateUser);
             userRepository.save(user);
@@ -47,7 +47,7 @@ public class UserService {
         }).orElse(false);
     }
 
-    public void deleteUser(Long id) {
+    public void deleteUser(String id) {
         userRepository.deleteById(id);
     }
 
