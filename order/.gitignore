@@ -32,5 +32,6 @@ build/
 ### VS Code ###
 .vscode/
 
-application.properties
+src/main/resources/application.yml
 .env
+application.yml

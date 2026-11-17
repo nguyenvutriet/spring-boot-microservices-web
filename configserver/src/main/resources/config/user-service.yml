@@ -1,0 +1,13 @@
+
+spring:
+  datasource:
+    url: mongodb://nguyenvutriet:02052005@localhost:27017/userdb?authSource=admin
+  jpa:
+    database: MONGODB
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+    database-platform: org.hibernate.dialect.MongoDialect
+    properties:
+      hibernate:
+        format_sql: true
