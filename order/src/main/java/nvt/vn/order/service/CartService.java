@@ -1,39 +1,41 @@
 package nvt.vn.order.service;
 
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import nvt.vn.order.clients.ProductServiceClient;
+import nvt.vn.order.clients.UserServiceClient;
 import nvt.vn.order.dto.CartItemRequest;
+import nvt.vn.order.dto.ProductResponse;
+import nvt.vn.order.dto.UserResponse;
 import nvt.vn.order.model.CartItem;
 import nvt.vn.order.repository.CartItemRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class CartService {
 
-    @Autowired
-    private CartItemRepository cartItemRepository;
+    private final CartItemRepository cartItemRepository;
+    private final ProductServiceClient productServiceClient;
+    private final UserServiceClient userServiceClient;
 
-    public boolean addToCart(Long userId, CartItemRequest request) {
+    public boolean addToCart(String userId, CartItemRequest request) {
 
-        CartItem existingCartItem = cartItemRepository.findByUserIdAndProductId(userId, request.getProductId());
-        if(existingCartItem != null){
-            existingCartItem.setQuantity(existingCartItem.getQuantity() + request.getQuantity());
-            existingCartItem.setPrice(BigDecimal.valueOf(1000.00));
-            cartItemRepository.save(existingCartItem);
+        ProductResponse productResponse = productServiceClient.getProductDetails(request.getProductId()+"");
 
-        }else{
-            CartItem newCartItem = new CartItem();
-            newCartItem.setUserId(userId);
-            newCartItem.setProductId(request.getProductId());
-            newCartItem.setQuantity(request.getQuantity());
-            newCartItem.setPrice(BigDecimal.valueOf(1000.00));
-            cartItemRepository.save(newCartItem);
+        if(productResponse == null || productResponse.getStockQuantity() < request.getQuantity()){
+            return false;
         }
+
+        UserResponse userResponse = userServiceClient.getUserDetails(userId);
+        if(userResponse == null){
+            return false;
+        }
+
+
 
         return true;
     }

@@ -1,5 +1,6 @@
 package nvt.vn.product.controller;
 
+import jakarta.ws.rs.Path;
 import lombok.RequiredArgsConstructor;
 import nvt.vn.product.dto.ProductRequest;
 import nvt.vn.product.dto.ProductResponse;
@@ -13,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/api/products")
 public class ProductController {
 
     @Autowired
@@ -28,8 +30,14 @@ public class ProductController {
         return new ResponseEntity<>(productService.updateProduct(id, productRequest), HttpStatus.OK);
     }
 
+    @GetMapping
     public ResponseEntity<List<ProductResponse>> getProducts(){
         return new ResponseEntity<>(productService.getProducts(), HttpStatus.OK);
+    }
+
+    @GetMapping("{id}")
+    public ResponseEntity<ProductResponse> getProductById(@PathVariable String id){
+        return new ResponseEntity<>(productService.getProductById(id), HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
@@ -37,9 +45,13 @@ public class ProductController {
         return new ResponseEntity<>(productService.deleteProduct(id), HttpStatus.NO_CONTENT);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/search/{id}")
     public ResponseEntity<List<ProductResponse> > searchProducts(@RequestParam String keyword){
         return new ResponseEntity<>(productService.searchProducts(keyword), HttpStatus.OK);
     }
+
+
+
+
 
 }

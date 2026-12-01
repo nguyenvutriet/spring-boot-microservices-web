@@ -36,4 +36,5 @@ application.yml
 order-service.yml
 product-service.yml
 user-service.yml
+.env
 

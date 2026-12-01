@@ -1,7 +1,7 @@
 
 spring:
   datasource:
-    url: mongodb://nguyenvutriet:02052005@localhost:27017/userdb?authSource=admin
+    url: ${MONGO_URL}
   jpa:
     database: MONGODB
     show-sql: true
@@ -11,3 +11,28 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+server:
+    port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+app:
+  message: "User service is running on port 8083"

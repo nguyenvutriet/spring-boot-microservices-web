@@ -58,4 +58,9 @@ public class ProductService {
                 .map(product -> modelMapper.map(product, ProductResponse.class))
                 .toList();
     }
+
+    public ProductResponse getProductById(String id) {
+        Product product = productRepository.findByIdAndActiveTrue(Long.valueOf(id)).orElseThrow(() -> new RuntimeException("Product not found"));
+        return modelMapper.map(product, ProductResponse.class);
+    }
 }
