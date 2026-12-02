@@ -36,3 +36,11 @@ eureka:
 
 app:
   message: "User service is running on port 8083"
+
+logging:
+  file:
+    name: logs/${spring.application.name}.log
+  logback:
+    rollingpolicy:
+      max-file-size: 5MB
+      max-history: 7
