@@ -50,7 +50,7 @@ services:
     ports:
       - "9411:9411"
     networks:
-      - backend
+      - loki
 
 
 networks:
