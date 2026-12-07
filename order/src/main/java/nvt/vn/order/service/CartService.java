@@ -1,5 +1,6 @@
 package nvt.vn.order.service;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import nvt.vn.order.clients.ProductServiceClient;
@@ -22,6 +23,7 @@ public class CartService {
     private final ProductServiceClient productServiceClient;
     private final UserServiceClient userServiceClient;
 
+    @CircuitBreaker(name = "productService", fallbackMethod = "addToCartFallback")
     public boolean addToCart(String userId, CartItemRequest request) {
 
         ProductResponse productResponse = productServiceClient.getProductDetails(request.getProductId()+"");
@@ -38,6 +40,13 @@ public class CartService {
 
 
         return true;
+    }
+
+    public boolean addToCartFallback(String userId, CartItemRequest request, Exception exception){
+
+        System.out.println("Fallback method called due to: " + exception.getMessage());
+
+        return false;
     }
 
     public boolean deleteItemFromCart(String userId, String productId) {

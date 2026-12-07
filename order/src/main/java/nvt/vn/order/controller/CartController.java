@@ -15,13 +15,13 @@ public class CartController {
 
     private final CartService cartService;
 
-    @CircuitBreaker(name = "productService")
+    @PostMapping
     public ResponseEntity<String> addToCart(
             @RequestHeader("X-User-ID") String userId,
             @RequestBody CartItemRequest request
             ){
         if(!cartService.addToCart(userId, request)){
-            return ResponseEntity.badRequest().body("Failed to add item to cart");
+            return ResponseEntity.badRequest().body("Not able to complete request. Either product is out of stock or user does not exist");
         }
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
