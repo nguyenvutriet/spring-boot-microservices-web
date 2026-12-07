@@ -40,7 +40,7 @@ public class CartService {
         return true;
     }
 
-    public boolean deleteItemFromCart(Long userId, Long productId) {
+    public boolean deleteItemFromCart(String userId, String productId) {
         CartItem cartItem = cartItemRepository.findByUserIdAndProductId(userId, productId);
         if(cartItem != null){
             cartItemRepository.delete(cartItem);
