@@ -20,6 +20,14 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
+    @GetMapping("/simulate")
+    public ResponseEntity<String> simulateFailure(@RequestParam(defaultValue = "false") boolean fail){
+        if(fail){
+            throw new RuntimeException("Simulated failure");
+        }
+        return new ResponseEntity<>("Product Service is OK", HttpStatus.OK);
+    }
+
     @PostMapping
     public ResponseEntity<ProductResponse> createProduct(@RequestBody ProductRequest productRequest){
         return new ResponseEntity<>(productService.createProduct(productRequest), HttpStatus.CREATED);

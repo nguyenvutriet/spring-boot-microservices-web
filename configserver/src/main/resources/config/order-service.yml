@@ -66,3 +66,9 @@ resilience4j:
         failureRateThreshold: 50
         automaticTransitionFromOpenToHalfOpenEnabled: true
         slidingWindowType: COUNT_BASED
+  retry:
+    instances:
+      productService:
+        retryBreaker:
+          maxAttempts: 5
+          waitDuration: 500ms
