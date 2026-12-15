@@ -1,5 +1,7 @@
 package nvt.vn.notification_service;
 
+import nvt.vn.notification_service.payload.OrderCreatedEvent;
+import nvt.vn.notification_service.payload.OrderStatus;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
 
@@ -9,12 +11,12 @@ import java.util.Map;
 public class OrderEventConsumer {
 
     @RabbitListener(queues = "${rabbitmq.queue.name}")
-    public void handleOrderEvent(Map<String, Object> orderEvent){
+    public void handleOrderEvent(OrderCreatedEvent orderEvent){
 
         System.out.println("Received Order Event: " + orderEvent);
 
-        Long orderId = Long.valueOf(orderEvent.get("orderId").toString());
-        String status = orderEvent.get("status").toString();
+        Long orderId = Long.valueOf(orderEvent.getOrderId());
+        OrderStatus status = orderEvent.getStatus();
 
         System.out.println("Order ID: " + orderId + ", Status: " + status);
 
@@ -23,9 +25,6 @@ public class OrderEventConsumer {
         // send emails
         // generate invoice
         // send seller notification
-
-
-
 
     }
 

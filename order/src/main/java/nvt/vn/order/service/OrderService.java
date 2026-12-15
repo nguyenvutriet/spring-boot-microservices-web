@@ -1,7 +1,9 @@
 package nvt.vn.order.service;
 
 import lombok.RequiredArgsConstructor;
+import nvt.vn.order.dto.OrderItemDTO;
 import nvt.vn.order.dto.OrderResponse;
+import nvt.vn.order.dtos.OrderCreatedEvent;
 import nvt.vn.order.model.CartItem;
 import nvt.vn.order.model.Order;
 import nvt.vn.order.model.OrderItem;
@@ -35,7 +37,7 @@ public class OrderService {
     private final RabbitTemplate rabbitTemplate;
 
 
-    public Optional<OrderResponse> createOrder(Long userId) {
+    public Optional<OrderResponse> createOrder(String userId) {
 
         List<CartItem> cartItems = cartService.getCart(userId);
         if(cartItems.isEmpty()){
@@ -68,10 +70,31 @@ public class OrderService {
         Order savedOrder = orderRepository.save(order);
         cartService.clearCart(userId);
 
+        OrderCreatedEvent event = new OrderCreatedEvent(
+                savedOrder.getId(),
+                savedOrder.getUserId(),
+                savedOrder.getStatus(),
+                mapToOrderItemDTOs(savedOrder.getItems()),
+                savedOrder.getTotalAmount(),
+                savedOrder.getCreatedAt()
+
+        );
+
         rabbitTemplate.convertAndSend(exchangeName, routingKey,
                 Map.of("orderId", savedOrder.getId(), "status", "CREATED"));
 
         return Optional.of(modelMapper.map(savedOrder, OrderResponse.class));
+    }
+
+    private List<OrderItemDTO> mapToOrderItemDTOs(List<OrderItem> items){
+        return items.stream()
+                .map(item -> new OrderItemDTO(
+                        item.getId(),
+                        item.getProductId(),
+                        item.getQuantity(),
+                        item.getPrice(),
+                        item.getPrice().multiply(new BigDecimal(item.getQuantity()))
+                )).collect(Collectors.toList());
     }
 
 
