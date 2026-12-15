@@ -1,5 +1,6 @@
 package nvt.vn.order.service;
 
+import lombok.RequiredArgsConstructor;
 import nvt.vn.order.dto.OrderResponse;
 import nvt.vn.order.model.CartItem;
 import nvt.vn.order.model.Order;
@@ -7,26 +8,31 @@ import nvt.vn.order.model.OrderItem;
 import nvt.vn.order.model.OrderStatus;
 import nvt.vn.order.repository.OrderRepository;
 import org.modelmapper.ModelMapper;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class OrderService {
 
-    @Autowired
-    private OrderRepository orderRepository;
+    @Value("${rabbitmq.exchange.name}")
+    private String exchangeName;
 
-    @Autowired
-    private CartService cartService;
+    @Value("${rabbitmq.routing.key}")
+    private String routingKey;
 
-
-    @Autowired
-    private ModelMapper modelMapper;
+    private final OrderRepository orderRepository;
+    private final CartService cartService;
+    private final ModelMapper modelMapper;
+    private final RabbitTemplate rabbitTemplate;
 
 
     public Optional<OrderResponse> createOrder(Long userId) {
@@ -61,6 +67,9 @@ public class OrderService {
 
         Order savedOrder = orderRepository.save(order);
         cartService.clearCart(userId);
+
+        rabbitTemplate.convertAndSend(exchangeName, routingKey,
+                Map.of("orderId", savedOrder.getId(), "status", "CREATED"));
 
         return Optional.of(modelMapper.map(savedOrder, OrderResponse.class));
     }
