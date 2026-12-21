@@ -13,6 +13,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -34,7 +35,9 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final CartService cartService;
     private final ModelMapper modelMapper;
-    private final RabbitTemplate rabbitTemplate;
+//    private final RabbitTemplate rabbitTemplate;
+    private final StreamBridge streamBridge;
+
 
 
     public Optional<OrderResponse> createOrder(String userId) {
@@ -80,9 +83,10 @@ public class OrderService {
 
         );
 
-        rabbitTemplate.convertAndSend(exchangeName, routingKey,
-                Map.of("orderId", savedOrder.getId(), "status", "CREATED"));
+//        rabbitTemplate.convertAndSend(exchangeName, routingKey,
+//                Map.of("orderId", savedOrder.getId(), "status", "CREATED"));
 
+        streamBridge.send("createOrder-out-0", event);
         return Optional.of(modelMapper.map(savedOrder, OrderResponse.class));
     }
 
